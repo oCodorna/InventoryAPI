@@ -59,7 +59,7 @@ public final class TestPagedInventory extends PagedInventory {
 
     @Override
     protected void configureInventory(@NotNull Viewer viewer, @NotNull InventoryEditor editor) {
-        editor.fillColumn(1, InventoryItem.of(MaterialUtil.convertFromLegacy("STAINED_GLASS", 0)));
+        editor.fillColumn(1, InventoryItem.of(MaterialUtil.convertFromLegacy("STAINED_GLASS")));
     }
 
     /**
