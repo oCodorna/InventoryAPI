@@ -7,7 +7,7 @@ import com.henryfabio.minecraft.inventoryapi.item.util.TextUtil;
 import com.henryfabio.minecraft.inventoryapi.manager.InventoryManager;
 import com.henryfabio.minecraft.inventoryapi.viewer.Viewer;
 import com.henryfabio.minecraft.inventoryapi.viewer.impl.paged.PagedViewer;
-import com.henryfabio.minecraft.inventoryapi.viewer.impl.navigator.NavigatorViewer; // Adicionar import!
+import com.henryfabio.minecraft.inventoryapi.viewer.impl.navigator.NavigatorViewer;
 import lombok.AllArgsConstructor;
 import lombok.Setter;
 import org.bukkit.Material;
@@ -175,7 +175,7 @@ public enum DefaultItem {
     }
 
     @FunctionalInterface
-    private interface DefaultItemSupplier {
+    public interface DefaultItemSupplier {
         InventoryItem get(Viewer viewer);
     }
 }

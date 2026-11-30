@@ -34,4 +34,12 @@ public interface CustomInventory {
 
     void updateInventory(@NotNull Player player);
 
+    /**
+     * Redesenha o menu aberto pelo jogador do zero: limpa todos os slots e
+     * roda de novo {@code configureInventory} e {@code update}. Diferente de
+     * {@link #updateInventory(Player)}, que só roda {@code update}.
+     * Não faz nada se o jogador não estiver com este menu aberto.
+     */
+    void redraw(@NotNull Player player);
+
 }

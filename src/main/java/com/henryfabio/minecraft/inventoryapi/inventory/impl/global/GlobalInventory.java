@@ -50,6 +50,23 @@ public abstract class GlobalInventory extends CustomInventoryImpl {
         this.updateInventory();
     }
 
+    /**
+     * Redesenha o inventário compartilhado do zero (afeta todos os viewers).
+     */
+    public final void redraw() {
+        if (this.inventoryEditor == null) return;
+
+        clearEditor(this.inventoryEditor);
+        this.configureInventory(this.inventoryEditor);
+        this.update(this.inventoryEditor);
+        this.inventoryEditor.updateAllItemStacks();
+    }
+
+    @Override
+    public final void redraw(@NotNull Player player) {
+        this.redraw();
+    }
+
     @Override
     protected final void configureViewer(@NotNull Viewer viewer) {
         // empty method

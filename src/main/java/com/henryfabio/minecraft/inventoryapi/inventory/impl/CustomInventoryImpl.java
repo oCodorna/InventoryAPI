@@ -10,6 +10,7 @@ import com.henryfabio.minecraft.inventoryapi.viewer.Viewer;
 import lombok.Data;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
@@ -59,6 +60,30 @@ public abstract class CustomInventoryImpl implements CustomInventory {
         });
     }
 
+    @Override
+    public void redraw(@NotNull Player player) {
+        ViewerController viewerController = InventoryManager.getViewerController();
+        viewerController.findViewer(player.getName()).ifPresent(viewer -> {
+            if (viewer.getCustomInventory() != this) return;
+
+            InventoryEditor editor = viewer.getEditor();
+            clearEditor(editor);
+
+            configureInventory(viewer, editor);
+            update(viewer, editor);
+            editor.updateAllItemStacks();
+
+            player.updateInventory();
+        });
+    }
+
+    protected static void clearEditor(@NotNull InventoryEditor editor) {
+        int size = editor.getInventory().getSize();
+        for (int slot = 0; slot < size; slot++) {
+            editor.setEmptyItem(slot);
+        }
+    }
+
     @SuppressWarnings("unchecked")
     @Override
     public final <T extends InventoryConfiguration> @NotNull T getConfiguration() {
@@ -80,7 +105,13 @@ public abstract class CustomInventoryImpl implements CustomInventory {
         configureInventory(viewer, editor);
         update(viewer, editor);
 
-        player.openInventory(inventory);
+        InventoryView view = player.openInventory(inventory);
+
+        // Só registra o viewer se o baú abriu de verdade. openInventory devolve
+        // null quando a abertura é barrada (ex.: InventoryOpenEvent cancelado);
+        // nesse caso o jogador não pode ficar marcado como viewer, senão todo
+        // clique dele é cancelado e ele fica com um "menu fantasma".
+        if (view == null) return;
 
         ViewerController viewerController = InventoryManager.getViewerController();
         viewerController.registerViewer(viewer);

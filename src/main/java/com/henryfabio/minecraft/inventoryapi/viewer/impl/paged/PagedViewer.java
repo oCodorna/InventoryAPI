@@ -67,7 +67,7 @@ public final class PagedViewer extends ViewerImpl {
 
         if (this.pageItemList.isEmpty()) {
             editor.fillCenter(airItem, border);
-            editor.setItem(configuration.emptyPageSlot(), DefaultItem.EMPTY.toInventoryItem());
+            editor.setItem(configuration.emptyPageSlot(), DefaultItem.EMPTY.toInventoryItem(this));
         } else {
             List<InventoryItem> inventoryItems = new LinkedList<>();
 

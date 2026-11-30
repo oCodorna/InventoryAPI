@@ -3,18 +3,18 @@ import org.apache.tools.ant.filters.ReplaceTokens
 plugins {
     java
     `java-library`
-    id("com.gradleup.shadow") version "8.3.0"
+    id("com.gradleup.shadow") version "9.6.1"
     `maven-publish`
 }
 
 
 group = "com.github.oCodorna"
-version = "2.0.0"
+version = "2.1.0"
 
 
 java {
     toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
+        languageVersion.set(JavaLanguageVersion.of(25))
     }
 }
 
@@ -26,16 +26,17 @@ repositories {
     mavenCentral()
 
     maven("https://repo.papermc.io/repository/maven-public/")
-    maven("https://oss.sonatype.org/content/groups/public/")
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.3-R0.1-SNAPSHOT")
-    compileOnly("org.jetbrains:annotations:24.1.0")
-    val lombokVersion = "1.18.34"
+    compileOnly("io.papermc.paper:paper-api:26.3.build.272-stable")
+    compileOnly("org.jetbrains:annotations:26.1.0")
+    val lombokVersion = "1.18.48"
     compileOnly("org.projectlombok:lombok:$lombokVersion")
     annotationProcessor("org.projectlombok:lombok:$lombokVersion")
 
+    testCompileOnly("io.papermc.paper:paper-api:26.3.build.272-stable")
+    testCompileOnly("org.jetbrains:annotations:26.1.0")
     testCompileOnly("org.projectlombok:lombok:$lombokVersion")
     testAnnotationProcessor("org.projectlombok:lombok:$lombokVersion")
 }
@@ -45,6 +46,11 @@ tasks.processResources {
         filter(ReplaceTokens::class, "tokens" to mapOf("version" to project.version))
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
     }
+}
+
+// src/test é um plugin de exemplo, não tem testes unitários
+tasks.test {
+    failOnNoDiscoveredTests = false
 }
 
 tasks.shadowJar {
