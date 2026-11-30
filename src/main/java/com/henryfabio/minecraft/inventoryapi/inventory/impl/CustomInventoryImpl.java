@@ -3,16 +3,23 @@ package com.henryfabio.minecraft.inventoryapi.inventory.impl;
 import com.henryfabio.minecraft.inventoryapi.controller.InventoryController;
 import com.henryfabio.minecraft.inventoryapi.controller.ViewerController;
 import com.henryfabio.minecraft.inventoryapi.editor.InventoryEditor;
+import com.henryfabio.minecraft.inventoryapi.editor.impl.InventoryEditorImpl;
 import com.henryfabio.minecraft.inventoryapi.inventory.CustomInventory;
 import com.henryfabio.minecraft.inventoryapi.inventory.configuration.InventoryConfiguration;
+import com.henryfabio.minecraft.inventoryapi.item.callback.ItemCallback;
+import com.henryfabio.minecraft.inventoryapi.item.util.TextUtil;
 import com.henryfabio.minecraft.inventoryapi.manager.InventoryManager;
 import com.henryfabio.minecraft.inventoryapi.viewer.Viewer;
 import lombok.Data;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -67,13 +74,47 @@ public abstract class CustomInventoryImpl implements CustomInventory {
             if (viewer.getCustomInventory() != this) return;
 
             InventoryEditor editor = viewer.getEditor();
-            clearEditor(editor);
+            if (editor == null) return;
 
-            configureInventory(viewer, editor);
-            update(viewer, editor);
-            editor.updateAllItemStacks();
+            // O baú aberto agora tem de ser o deste viewer (equals: o Bukkit pode
+            // devolver outro objeto para o mesmo baú).
+            InventoryView openView = player.getOpenInventory();
+            if (!editor.getInventory().equals(openView.getTopInventory())) return;
 
-            player.updateInventory();
+            // 1. configureViewer de novo: o título pode mudar (ex.: idioma do jogador)
+            String titleBefore = viewer.getConfiguration().titleInventory();
+            configureViewer(viewer);
+            String titleAfter = viewer.getConfiguration().titleInventory();
+
+            // 2. limpa e redesenha; se o desenho falhar no meio, o baú volta
+            //    como estava (nunca fica vazio nem pela metade)
+            Inventory inventory = editor.getInventory();
+            ItemStack[] savedItems = inventory.getContents().clone();
+            Map<Integer, ItemCallback> callbacks = editor instanceof InventoryEditorImpl impl
+                    ? impl.getInventoryCallbackMap()
+                    : null;
+            Map<Integer, ItemCallback> savedCallbacks = callbacks != null ? new HashMap<>(callbacks) : null;
+
+            try {
+                clearEditor(editor);
+                configureInventory(viewer, editor);
+                update(viewer, editor);
+                editor.updateAllItemStacks();
+            } catch (RuntimeException | Error error) {
+                inventory.setContents(savedItems);
+                if (callbacks != null) {
+                    callbacks.clear();
+                    callbacks.putAll(savedCallbacks);
+                }
+                throw error;
+            }
+
+            // 3. título mudou: troca o título da janela aberta; senão só reenvia os itens
+            if (titleAfter != null && !titleAfter.equals(titleBefore)) {
+                openView.setTitle(LEGACY_TITLE.serialize(TextUtil.format(titleAfter)));
+            } else {
+                player.updateInventory();
+            }
         });
     }
 
@@ -83,6 +124,13 @@ public abstract class CustomInventoryImpl implements CustomInventory {
             editor.setEmptyItem(slot);
         }
     }
+
+    // InventoryView#setTitle só aceita texto legado (§), com hex no formato §x§r§r§g§g§b§b
+    private static final LegacyComponentSerializer LEGACY_TITLE = LegacyComponentSerializer.builder()
+            .character(LegacyComponentSerializer.SECTION_CHAR)
+            .hexColors()
+            .useUnusualXRepeatedCharacterHexFormat()
+            .build();
 
     @SuppressWarnings("unchecked")
     @Override

@@ -3,6 +3,7 @@ package com.henryfabio.minecraft.inventoryapi.inventory.impl.global;
 import com.henryfabio.minecraft.inventoryapi.editor.InventoryEditor;
 import com.henryfabio.minecraft.inventoryapi.editor.impl.InventoryEditorImpl;
 import com.henryfabio.minecraft.inventoryapi.inventory.configuration.impl.InventoryConfigurationImpl;
+import com.henryfabio.minecraft.inventoryapi.item.callback.ItemCallback;
 import com.henryfabio.minecraft.inventoryapi.inventory.impl.CustomInventoryImpl;
 import com.henryfabio.minecraft.inventoryapi.item.util.TextUtil;
 import com.henryfabio.minecraft.inventoryapi.viewer.Viewer;
@@ -13,8 +14,11 @@ import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -56,10 +60,28 @@ public abstract class GlobalInventory extends CustomInventoryImpl {
     public final void redraw() {
         if (this.inventoryEditor == null) return;
 
-        clearEditor(this.inventoryEditor);
-        this.configureInventory(this.inventoryEditor);
-        this.update(this.inventoryEditor);
-        this.inventoryEditor.updateAllItemStacks();
+        InventoryEditor editor = this.inventoryEditor;
+        Inventory inventory = editor.getInventory();
+        ItemStack[] savedItems = inventory.getContents().clone();
+        Map<Integer, ItemCallback> callbacks = editor instanceof InventoryEditorImpl impl
+                ? impl.getInventoryCallbackMap()
+                : null;
+        Map<Integer, ItemCallback> savedCallbacks = callbacks != null ? new HashMap<>(callbacks) : null;
+
+        try {
+            clearEditor(editor);
+            this.configureInventory(editor);
+            this.update(editor);
+            editor.updateAllItemStacks();
+        } catch (RuntimeException | Error error) {
+            // o desenho falhou no meio: o baú volta como estava
+            inventory.setContents(savedItems);
+            if (callbacks != null) {
+                callbacks.clear();
+                callbacks.putAll(savedCallbacks);
+            }
+            throw error;
+        }
     }
 
     @Override
