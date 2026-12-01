@@ -3,6 +3,7 @@ package com.henryfabio.minecraft.inventoryapi.viewer.cooldown;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -59,6 +60,19 @@ class ItemCooldownsTest {
 
         cooldowns.clear();
         assertEquals(Duration.ZERO, cooldowns.remaining(11));
+    }
+
+    @Test
+    void resetDeVariosSlotsSoTiraOsDados() {
+        cooldowns.start(10, Duration.ofSeconds(1));
+        cooldowns.start(11, Duration.ofSeconds(1));
+        cooldowns.start(26, Duration.ofSeconds(1));
+
+        cooldowns.reset(List.of(10, 11));
+
+        assertEquals(Duration.ZERO, cooldowns.remaining(10));
+        assertEquals(Duration.ZERO, cooldowns.remaining(11));
+        assertEquals(Duration.ofSeconds(1), cooldowns.remaining(26));
     }
 
     @Test

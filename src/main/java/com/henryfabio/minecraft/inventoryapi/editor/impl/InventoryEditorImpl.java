@@ -67,18 +67,10 @@ public final class InventoryEditorImpl implements InventoryEditor {
 
     @Override
     public void fillPage(List<InventoryItem> inventoryItems, Border border) {
-        int bottomLimit = (inventory.getSize() / 9) - border.getBottom();
-
-        int width = border.getLeft();
-        int height = border.getTop();
-        for (InventoryItem item : inventoryItems) {
-            int itemSlot = inventory.getSize() > 9 ? width + 9 * height : width;
-            setItem(itemSlot, item);
-
-            if (++width == (9 - border.getRight())) {
-                width = border.getLeft();
-                if (++height >= bottomLimit) break;
-            }
+        List<Integer> slots = border.slots(inventory.getSize());
+        int count = Math.min(inventoryItems.size(), slots.size());
+        for (int i = 0; i < count; i++) {
+            setItem(slots.get(i), inventoryItems.get(i));
         }
     }
 

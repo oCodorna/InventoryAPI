@@ -28,6 +28,11 @@ public final class NavigatorViewer extends ViewerImpl {
     }
 
     public void changeCoordinate(int nextX, int yNext) {
+        if (nextX != this.coordinateX || yNext != this.coordinateY) {
+            // tela nova = itens novos nos mesmos slots: o cooldown deles não passa adiante
+            Border border = this.getConfiguration().border();
+            this.getItemCooldowns().reset(border.slots(this.getConfiguration().inventorySize()));
+        }
         this.coordinateX = nextX;
         this.coordinateY = yNext;
 

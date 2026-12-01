@@ -3,6 +3,7 @@ package com.henryfabio.minecraft.inventoryapi.viewer.cooldown;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.LongSupplier;
@@ -50,6 +51,13 @@ public final class ItemCooldowns {
     /** Tira o cooldown do [slot]. */
     public void reset(int slot) {
         this.readyAtNanos.remove(slot);
+    }
+
+    /** Tira o cooldown dos [slots]. */
+    public void reset(@NotNull Collection<Integer> slots) {
+        for (Integer slot : slots) {
+            this.readyAtNanos.remove(slot);
+        }
     }
 
     /** Tira o cooldown de todos os slots. */

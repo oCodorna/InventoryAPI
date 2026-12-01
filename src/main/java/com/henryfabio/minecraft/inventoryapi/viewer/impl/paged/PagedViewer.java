@@ -33,12 +33,20 @@ public final class PagedViewer extends ViewerImpl {
     }
 
     public void changePage(int page) {
+        int previousPage = this.currentPage;
         this.currentPage = Math.max(1, Math.min(page, this.getTotalPages()));
+        if (this.currentPage != previousPage) clearPageCooldowns();
         boolean changed = page == this.currentPage;
         if (changed) {
             CustomInventory customInventory = this.getCustomInventory();
             customInventory.updateInventory(this.getPlayer());
         }
+    }
+
+    /** Página nova = itens novos nos mesmos slots: o cooldown deles não passa para a página nova. */
+    private void clearPageCooldowns() {
+        Border border = this.getConfiguration().border();
+        this.getItemCooldowns().reset(border.slots(this.getConfiguration().inventorySize()));
     }
 
     public void nextPage() {
