@@ -6,6 +6,7 @@ import com.henryfabio.minecraft.inventoryapi.inventory.CustomInventory;
 import com.henryfabio.minecraft.inventoryapi.item.util.TextUtil;
 import com.henryfabio.minecraft.inventoryapi.viewer.Viewer;
 import com.henryfabio.minecraft.inventoryapi.viewer.configuration.ViewerConfiguration;
+import com.henryfabio.minecraft.inventoryapi.viewer.cooldown.ItemCooldowns;
 import com.henryfabio.minecraft.inventoryapi.viewer.property.ViewerPropertyMap;
 import lombok.AccessLevel;
 import lombok.Data;
@@ -26,6 +27,7 @@ public abstract class ViewerImpl implements Viewer {
 
     private final ViewerConfiguration configuration;
     private final ViewerPropertyMap propertyMap = new ViewerPropertyMap();
+    private final ItemCooldowns itemCooldowns = new ItemCooldowns();
 
     @Setter(AccessLevel.PRIVATE) protected InventoryEditor editor;
 

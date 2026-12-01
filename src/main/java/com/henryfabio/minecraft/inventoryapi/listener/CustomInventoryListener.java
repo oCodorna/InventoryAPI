@@ -5,8 +5,10 @@ import com.henryfabio.minecraft.inventoryapi.editor.InventoryEditor;
 import com.henryfabio.minecraft.inventoryapi.event.impl.CustomInventoryClickEvent;
 import com.henryfabio.minecraft.inventoryapi.event.impl.CustomInventoryCloseEvent;
 import com.henryfabio.minecraft.inventoryapi.item.callback.ItemCallback;
+import com.henryfabio.minecraft.inventoryapi.item.callback.cooldown.ItemCooldownCallback;
 import com.henryfabio.minecraft.inventoryapi.manager.InventoryManager;
 import com.henryfabio.minecraft.inventoryapi.viewer.Viewer;
+import com.henryfabio.minecraft.inventoryapi.viewer.cooldown.ItemCooldowns;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,6 +18,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 
+import java.time.Duration;
 import java.util.function.Consumer;
 
 /**
@@ -57,9 +60,22 @@ public final class CustomInventoryListener implements Listener {
             if (itemCallback == null) return;
 
             Consumer<CustomInventoryClickEvent> callback = itemCallback.getClickCallback(event.getClick());
-            if (callback != null) {
-                callback.accept(clickEvent);
+            if (callback == null) return;
+
+            Duration cooldown = itemCallback.getCooldown();
+            if (cooldown != null && !cooldown.isZero() && !cooldown.isNegative()) {
+                ItemCooldowns cooldowns = viewer.getItemCooldowns();
+                Duration remaining = cooldowns.remaining(event.getRawSlot());
+                if (!remaining.isZero()) {
+                    ItemCooldownCallback cooldownCallback = itemCallback.getCooldownCallback();
+                    if (cooldownCallback != null) cooldownCallback.accept(clickEvent, remaining);
+                    return;
+                }
+                // Começa antes da ação: se ela redesenhar o menu ou der erro, o cooldown já vale.
+                cooldowns.start(event.getRawSlot(), cooldown);
             }
+
+            callback.accept(clickEvent);
         });
     }
 
