@@ -14,6 +14,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
 import java.util.Random;
 
 /**
@@ -66,6 +67,10 @@ public final class TestSimpleInventory extends SimpleInventory {
         ).callback(ClickType.RIGHT, event -> { // Callback chamado quando o jogador clicar com o botão direito no item
             Player player = event.getPlayer();
             player.sendMessage("§eVocê clicou com o botão direito!");
+        }).cooldown(Duration.ofSeconds(1)) // Depois de um clique, o botão ignora cliques por 1s (por menu aberto)
+        .onCooldown((event, remaining) -> { // Opcional: chamado quando o clique foi barrado pelo cooldown
+            Player player = event.getPlayer();
+            player.sendMessage("§cAguarde " + remaining.toMillis() + "ms.");
         }).defaultCallback(event -> { // Callback chamado quando o jogador interagir com qualquer botão com esse item
             Player player = event.getPlayer();
             Main.getPlugin(Main.class).pagedInventory.openInventory(player);

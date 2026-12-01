@@ -3,6 +3,7 @@ package com.henryfabio.minecraft.inventoryapi.viewer;
 import com.henryfabio.minecraft.inventoryapi.editor.InventoryEditor;
 import com.henryfabio.minecraft.inventoryapi.inventory.CustomInventory;
 import com.henryfabio.minecraft.inventoryapi.viewer.configuration.ViewerConfiguration;
+import com.henryfabio.minecraft.inventoryapi.viewer.cooldown.ItemCooldowns;
 import com.henryfabio.minecraft.inventoryapi.viewer.property.ViewerPropertyMap;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -27,6 +28,9 @@ public interface Viewer {
     ViewerPropertyMap getPropertyMap();
 
     InventoryEditor getEditor();
+
+    /** Cooldown dos botões deste menu aberto (por slot). */
+    ItemCooldowns getItemCooldowns();
 
     default Inventory getInventory() {
         return this.getEditor().getInventory();

@@ -9,7 +9,7 @@ plugins {
 
 
 group = "com.github.oCodorna"
-version = "2.1.0"
+version = "2.2.0"
 
 
 java {
@@ -38,6 +38,10 @@ dependencies {
     testCompileOnly("io.papermc.paper:paper-api:26.3.build.272-stable")
     testCompileOnly("org.jetbrains:annotations:26.1.0")
     testCompileOnly("org.projectlombok:lombok:$lombokVersion")
+
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testAnnotationProcessor("org.projectlombok:lombok:$lombokVersion")
 }
 
@@ -48,9 +52,11 @@ tasks.processResources {
     }
 }
 
-// src/test é um plugin de exemplo, não tem testes unitários
+// src/test tem o plugin de exemplo e os testes de unidade (JUnit)
 tasks.test {
-    failOnNoDiscoveredTests = false
+    useJUnitPlatform()
+    // o plugin de exemplo precisa do servidor para carregar; só as classes *Test rodam
+    include("**/*Test.class")
 }
 
 tasks.shadowJar {
